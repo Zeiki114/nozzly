@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#22262A" android:pathData="M24,0A24,24 0 1,0 24,48A24,24 0 1,0 24,0Z" />
+    <!-- Anneau de progression -->
+    <path android:strokeColor="#42484E" android:strokeWidth="4.6"
+        android:pathData="M24,4.6A19.4,19.4 0 1,1 24,43.4A19.4,19.4 0 1,1 24,4.6Z" />
+    <path android:strokeColor="#00AE42" android:strokeWidth="4.6" android:strokeLineCap="round"
+        android:pathData="M24,4.6A19.4,19.4 0 1,1 4.7,25.7" />
+    <!-- Buse et filament -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M20.9,13.1h6.2v3.8h-6.2zM17.3,17.8h13.4v5.8h-13.4zM18.4,24.4h11.2l-4,5.4h-3.2z" />
+    <path android:strokeColor="#00AE42" android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:pathData="M24,30.7V33.3M17.8,33.3H30.2" />
+</vector>
