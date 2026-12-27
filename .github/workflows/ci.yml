@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Tests et compilation
+        working-directory: android
+        run: gradle testDebugUnitTest assembleRelease --stacktrace
+
+  watch:
+    name: Montre
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clé de développement temporaire
+        run: openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -out key.der
+      - name: Compilation
+        run: |
+          for device in fr165 fr165m; do
+            docker run --rm -v "$PWD:/app" -w /app --entrypoint monkeyc \
+              ghcr.io/matco/connectiq-tester:latest \
+              -f watch/monkey.jungle -d "$device" -o "build/nozzly-$device.prg" -y key.der -r -l 0 -w
+          done
