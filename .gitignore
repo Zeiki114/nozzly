@@ -1,0 +1,24 @@
+# Compilation
+build/
+bin/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.prg
+*.iq
+
+# Clés de signature
+*.der
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
