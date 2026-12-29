@@ -1,10 +1,8 @@
 package io.github.zeiki114.nozzly
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -41,29 +39,29 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         email = EditText(this).apply {
-            hint = "E-mail du compte Bambu Lab"
+            hint = getString(R.string.email)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         }
         code = EditText(this).apply {
-            hint = "Code reçu par e-mail"
+            hint = getString(R.string.code)
             inputType = InputType.TYPE_CLASS_NUMBER
         }
         loginBox = column(
             email,
-            button("Recevoir un code") { requestCode() },
+            button(R.string.request_code) { requestCode() },
             code,
-            button("Se connecter") { login() },
+            button(R.string.login) { login() },
         )
 
         status = TextView(this).apply { textSize = 18f }
-        toggle = button("") { toggleTracking() }
+        toggle = button(R.string.start) { toggleTracking() }
         trackBox = column(
             status,
             toggle,
-            button("Réglages de batterie") {
+            button(R.string.battery) {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             },
-            button("Se déconnecter") { logout() },
+            button(R.string.logout) { logout() },
         )
 
         message = TextView(this)
@@ -71,10 +69,6 @@ class MainActivity : Activity() {
         val pad = (20 * resources.displayMetrics.density).toInt()
         root.setPadding(pad, pad, pad, pad)
         setContentView(ScrollView(this).apply { addView(root) })
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
     }
 
     override fun onResume() {
@@ -90,9 +84,9 @@ class MainActivity : Activity() {
     private fun requestCode() {
         val mail = email.text.toString().trim()
         if (mail.isEmpty()) return
-        background("Envoi du code...") {
+        background(R.string.sending_code) {
             BambuCloud.sendCode(mail)
-            say("Code envoyé, regarde tes e-mails.")
+            say(getString(R.string.code_sent))
         }
     }
 
@@ -100,7 +94,7 @@ class MainActivity : Activity() {
         val mail = email.text.toString().trim()
         val value = code.text.toString().trim()
         if (mail.isEmpty() || value.isEmpty()) return
-        background("Connexion...") {
+        background(R.string.logging_in) {
             val token = BambuCloud.login(mail, value)
             val userId = BambuCloud.userId(token)
             val printers = BambuCloud.printers(token)
@@ -110,11 +104,11 @@ class MainActivity : Activity() {
 
     private fun choosePrinter(token: String, userId: String, printers: List<Printer>) {
         when {
-            isFinishing -> return
-            printers.isEmpty() -> message.text = "Aucune imprimante liée à ce compte."
+            isFinishing || isDestroyed -> return
+            printers.isEmpty() -> message.setText(R.string.no_printer)
             printers.size == 1 -> connected(token, userId, printers[0])
             else -> AlertDialog.Builder(this)
-                .setTitle("Quelle imprimante ?")
+                .setTitle(R.string.choose_printer)
                 .setItems(printers.map { it.name }.toTypedArray()) { _, i ->
                     connected(token, userId, printers[i])
                 }
@@ -136,6 +130,7 @@ class MainActivity : Activity() {
 
     private fun logout() {
         stopService(Intent(this, TrackingService::class.java))
+        TrackingService.clearInfo()
         account.clear()
         showStatus()
     }
@@ -145,26 +140,37 @@ class MainActivity : Activity() {
         loginBox.visibility = if (ready) View.GONE else View.VISIBLE
         trackBox.visibility = if (ready) View.VISIBLE else View.GONE
         if (!ready) return
-        toggle.text = if (TrackingService.running) "Arrêter le suivi" else "Démarrer le suivi"
+        toggle.setText(if (TrackingService.running) R.string.stop else R.string.start)
         status.text = buildString {
             appendLine(account.printerName)
-            appendLine(TrackingService.info)
+            appendLine(TrackingService.info.ifEmpty { getString(R.string.stopped) })
             if (TrackingService.running) {
-                appendLine(TrackingService.current.summary())
+                appendLine(summary(TrackingService.current))
                 appendLine(TrackingService.watchInfo)
             }
         }
     }
 
-    private fun background(label: String, work: () -> Unit) {
-        message.text = label
+    private fun summary(s: PrintState): String {
+        val problem = s.problem
+        return when {
+            problem != null -> getString(R.string.summary_problem, s.pct, getString(problem.text, problem.code))
+            s.state == "printing" -> getString(R.string.summary_printing, s.pct, PrintState.duration(s.left))
+            s.state == "paused" -> getString(R.string.summary_paused, s.pct)
+            s.state == "finished" -> getString(R.string.summary_finished)
+            else -> getString(R.string.summary_idle)
+        }
+    }
+
+    private fun background(label: Int, work: () -> Unit) {
+        message.setText(label)
         thread {
             try {
                 work()
             } catch (e: CloudException) {
-                say(e.message ?: "Erreur")
+                say(getString(e.text, e.detail))
             } catch (e: Exception) {
-                say("Problème de connexion : ${e.javaClass.simpleName}")
+                say(getString(R.string.error_network, e.javaClass.simpleName))
             }
         }
     }
@@ -178,8 +184,8 @@ class MainActivity : Activity() {
         views.forEach { addView(it) }
     }
 
-    private fun button(label: String, action: () -> Unit) = Button(this).apply {
-        text = label
+    private fun button(label: Int, action: () -> Unit) = Button(this).apply {
+        setText(label)
         setOnClickListener { action() }
     }
 }
