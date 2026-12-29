@@ -5,6 +5,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** Erreur à afficher : un texte traduit et, si besoin, un détail. */
+class CloudException(val text: Int, val detail: String = "") : Exception()
 
 data class Printer(val serial: String, val name: String)
 
