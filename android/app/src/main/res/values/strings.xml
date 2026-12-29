@@ -49,6 +49,10 @@
     <string name="error_too_many">Too many requests, try again later</string>
     <string name="error_http">Bambu Lab error (HTTP %1$s)</string>
     <string name="error_network">Connection problem (%1$s)</string>
+    <string name="auto_enable">Turn on automatic tracking</string>
+    <string name="auto_off">Automatic tracking is off</string>
+    <string name="auto_on">Automatic tracking is on</string>
+    <string name="auto_checked">Automatic tracking is on, last check at %1$s</string>
     <string name="watch_not_read">Not read by the watch yet</string>
     <string name="watch_read">Read by the watch at %1$s</string>
     <string name="update_install">Install version %1$s</string>
