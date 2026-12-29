@@ -53,6 +53,7 @@
     <string name="auto_off">Suivi automatique désactivé</string>
     <string name="auto_on">Suivi automatique activé</string>
     <string name="auto_checked">Suivi automatique activé, vérifié à %1$s</string>
+    <string name="handy_enable">Démarrer dès la notification Bambu Handy</string>
     <string name="watch_not_read">Pas encore lu par la montre</string>
     <string name="watch_read">Lu par la montre à %1$s</string>
     <string name="update_install">Installer la version %1$s</string>

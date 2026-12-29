@@ -53,6 +53,10 @@ l'envoie aussi par message, quand Garmin Connect le permet.
 À partir de la version 0.2.1, un bouton apparaît dans l'app quand une nouvelle version est disponible. À la première mise
 à jour, Android demande d'autoriser Nozzly à installer des applications.
 
+Pour un démarrage presque immédiat, appuie aussi sur **Démarrer dès la notification Bambu Handy** et autorise l'accès aux
+notifications. Nozzly ne lit pas leur contenu. Si Android bloque ce réglage, ouvre les informations de l'app Nozzly, puis
+le menu **⋮** et **Autoriser les paramètres restreints**.
+
 Entre deux impressions, l'app demande brièvement à Bambu Lab si une impression a commencé : environ toutes les 2 à
 4 minutes quand le téléphone est utilisé, et toutes les 10 à 20 minutes en veille. Les alertes arrivent sur la montre : l'app Android
 n'envoie aucune notification. Avant Android 13, le système affiche toutefois une notification discrète pendant le suivi.

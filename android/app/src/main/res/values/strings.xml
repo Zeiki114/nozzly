@@ -53,6 +53,7 @@
     <string name="auto_off">Automatic tracking is off</string>
     <string name="auto_on">Automatic tracking is on</string>
     <string name="auto_checked">Automatic tracking is on, last check at %1$s</string>
+    <string name="handy_enable">Start on Bambu Handy notifications</string>
     <string name="watch_not_read">Not read by the watch yet</string>
     <string name="watch_read">Read by the watch at %1$s</string>
     <string name="update_install">Install version %1$s</string>

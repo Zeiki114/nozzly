@@ -31,26 +31,6 @@ class AutoStart : BroadcastReceiver() {
         }
     }
 
-    private fun check(context: Context) {
-        val account = Account(context)
-        val printing = try {
-            BambuCloud.isPrinting(account.token, account.serial)
-        } catch (e: CloudException) {
-            if (e.text != R.string.session_expired) throw e
-            account.sessionExpired = true
-            // Le suivi prévient la montre, puis s'arrête.
-            start(context)
-            return
-        }
-        checkedAt = System.currentTimeMillis()
-        if (!printing) account.skipPrint = false
-        else if (!account.skipPrint && !TrackingService.running) start(context)
-    }
-
-    private fun start(context: Context) {
-        context.startForegroundService(Intent(context, TrackingService::class.java).putExtra(EXTRA_AUTO, true))
-    }
-
     companion object {
         private const val TAG = "AutoStart"
         const val EXTRA_AUTO = "auto"
@@ -70,6 +50,33 @@ class AutoStart : BroadcastReceiver() {
             (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
                 .isIgnoringBatteryOptimizations(context.packageName)
 
+        /** Le démarrage automatique est-il possible ? */
+        fun active(context: Context): Boolean {
+            val account = Account(context)
+            return account.ready && !account.sessionExpired && allowed(context)
+        }
+
+        /** Lance le suivi si une impression est en cours. Bloque : à appeler hors du thread principal. */
+        fun check(context: Context) {
+            val account = Account(context)
+            val printing = try {
+                BambuCloud.isPrinting(account.token, account.serial)
+            } catch (e: CloudException) {
+                if (e.text != R.string.session_expired) throw e
+                account.sessionExpired = true
+                // Le suivi prévient la montre, puis s'arrête.
+                start(context)
+                return
+            }
+            checkedAt = System.currentTimeMillis()
+            if (!printing) account.skipPrint = false
+            else if (!account.skipPrint && !TrackingService.running) start(context)
+        }
+
+        private fun start(context: Context) {
+            context.startForegroundService(Intent(context, TrackingService::class.java).putExtra(EXTRA_AUTO, true))
+        }
+
         /** Vérifie maintenant, puis régulièrement. */
         fun checkNow(context: Context) = context.sendBroadcast(Intent(context, AutoStart::class.java))
 
@@ -78,8 +85,7 @@ class AutoStart : BroadcastReceiver() {
             val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val awake = alarm(context, 0)
             val asleep = alarm(context, 1)
-            val account = Account(context)
-            if (!account.ready || account.sessionExpired || !allowed(context)) {
+            if (!active(context)) {
                 alarms.cancel(awake)
                 alarms.cancel(asleep)
                 return false
