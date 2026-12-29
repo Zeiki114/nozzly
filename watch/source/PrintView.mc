@@ -15,7 +15,6 @@ class PrintView extends WatchUi.View {
 
     private var _m;
     private var _clock;
-    private var _ticks = 0;
 
     function initialize(model) {
         View.initialize();
@@ -23,7 +22,7 @@ class PrintView extends WatchUi.View {
         _clock = new Timer.Timer();
     }
 
-    // Tient à jour l'âge des données et signale au téléphone que l'app est ouverte.
+    // Relit l'état et tient à jour l'âge des données.
     function onShow() {
         _clock.start(method(:onClock), 30000, true);
     }
@@ -33,10 +32,7 @@ class PrintView extends WatchUi.View {
     }
 
     function onClock() as Void {
-        _ticks++;
-        if (_ticks % 2 == 0) {
-            _m.requestRefresh();
-        }
+        _m.requestRefresh();
         WatchUi.requestUpdate();
     }
 

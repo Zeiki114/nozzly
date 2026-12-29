@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Attention;
+import Toybox.Background;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.Time;
@@ -12,6 +13,32 @@ function saveState(d) as Void {
     var age = d["age"];
     Application.Storage.setValue("last", d);
     Application.Storage.setValue("at", Time.now().value() - (age == null ? 0 : age));
+    var state = d["state"];
+    scheduleRead(state != null && !state.equals("idle") && !state.equals("finished"));
+}
+
+// Page servie par l'app Android sur le téléphone (StateServer).
+(:background)
+const STATE_URL = "http://127.0.0.1:47165/state";
+
+// Lit l'état sur le téléphone, à travers Garmin Connect.
+(:background)
+function readState(callback) as Void {
+    Communications.makeWebRequest(STATE_URL, null, {
+        :method => Communications.HTTP_REQUEST_METHOD_GET,
+        :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+    }, callback);
+}
+
+// Lecture régulière, app fermée : toutes les 5 min pendant une impression, sinon toutes les 30 min.
+(:background)
+function scheduleRead(active) as Void {
+    var seconds = active ? 300 : 1800;
+    var current = Background.getTemporalEventRegisteredTime();
+    if (current instanceof Time.Duration && current.value() == seconds) {
+        return;
+    }
+    Background.registerForTemporalEvent(new Time.Duration(seconds));
 }
 
 // État de l'impression. Le téléphone envoie toujours un message complet :
@@ -42,6 +69,7 @@ class PrintModel {
 
     private var _timer;
     private var _tick = 0;
+    private var _readingSince = null;
 
     function initialize() {
         _timer = new Timer.Timer();
@@ -93,12 +121,25 @@ class PrintModel {
         WatchUi.requestUpdate();
     }
 
-    // Demande au téléphone d'envoyer l'état actuel.
+    // Lit l'état actuel sur le téléphone.
     function requestRefresh() as Void {
-        if (demo) {
+        var now = Time.now().value();
+        // Une lecture reste parfois sans réponse : elle ne bloque pas les suivantes.
+        if (demo || (_readingSince != null && now - _readingSince < 20)) {
             return;
         }
-        Communications.transmit("refresh", null, new SilentListener());
+        _readingSince = now;
+        readState(method(:onRead));
+    }
+
+    function onRead(code as Number, data as Dictionary or String or Null) as Void {
+        _readingSince = null;
+        if (code == 200 && data instanceof Lang.Dictionary) {
+            receive(data);
+        } else {
+            // Lecture impossible : on demande au téléphone d'envoyer un message.
+            Communications.transmit("refresh", null, new SilentListener());
+        }
     }
 
     // Début : 1 vibration. Fin : 2. Pause ou problème : 3 longues.
