@@ -10,6 +10,10 @@
     <!-- Lecture de l'état par Garmin Connect via 127.0.0.1. Sans effet si Android ne la connaît pas. -->
     <uses-permission android:name="android.permission.USE_LOOPBACK_INTERFACE" />
 
+    <!-- Démarrage automatique du suivi, activé par l'utilisateur. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Mise à jour de Nozzly depuis GitHub, toujours confirmée par l'utilisateur. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -40,6 +44,15 @@
             android:name=".TrackingService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <receiver
+            android:name=".AutoStart"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".UpdateReceiver"
