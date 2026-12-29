@@ -25,6 +25,7 @@ import org.eclipse.paho.client.mqttv3.MqttException
 import org.eclipse.paho.client.mqttv3.MqttMessage
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence
 import org.json.JSONObject
+import java.io.IOException
 import java.util.UUID
 import kotlin.concurrent.thread
 
@@ -33,20 +34,26 @@ class TrackingService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val account by lazy { Account(this) }
     private lateinit var watch: WatchLink
+    private val server = StateServer {
+        stateForWatch()?.let {
+            watchReadAt = System.currentTimeMillis()
+            JSONObject(it).toString()
+        }
+    }
     private var client: MqttAsyncClient? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var stopped = false
     private var stopReason = ""
-    private var sessionExpired = false
+    @Volatile private var sessionExpired = false
     private var attempt = 0
 
-    private var state = PrintState()
+    @Volatile private var state = PrintState()
     private var sent: PrintState? = null
     private var delivered = true
 
     // Instants, en temps écoulé depuis le démarrage du téléphone.
     private var sentAt = 0L
-    private var dataAt = 0L
+    @Volatile private var dataAt = 0L
     private var activeAt = 0L
     private var liveUntil = 0L
     private var fullRequestAt: Long? = null
@@ -81,6 +88,7 @@ class TrackingService : Service() {
         running = true
         current = state
         watchInfo = ""
+        watchReadAt = 0
         dataAt = now()
         activeAt = now()
         wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -97,6 +105,11 @@ class TrackingService : Service() {
             },
         )
         watch.start()
+        try {
+            server.start()
+        } catch (e: IOException) {
+            Log.w(TAG, "serveur", e)
+        }
         main.postDelayed(tick, TICK)
         connect()
         return START_STICKY
@@ -107,6 +120,7 @@ class TrackingService : Service() {
         main.removeCallbacksAndMessages(null)
         client?.let { discard(it) }
         client = null
+        server.stop()
         if (running) watch.stop()
         wakeLock?.let { if (it.isHeld) it.release() }
         running = false
@@ -182,8 +196,8 @@ class TrackingService : Service() {
             stopReason = getString(R.string.session_expired)
             info = stopReason
             sendToWatch()
-            // Laisse le temps au message d'arriver sur la montre.
-            main.postDelayed({ stopSelf() }, 5_000)
+            // Laisse le temps à la montre de l'apprendre.
+            main.postDelayed({ stopSelf() }, 45_000)
             return
         }
         info = getString(R.string.cloud_retry)
@@ -245,15 +259,22 @@ class TrackingService : Service() {
     }
 
     private fun sendToWatch() {
-        if (stopped || state.gcode.isEmpty() && !sessionExpired) return
-        val problem = if (sessionExpired) Problem(R.string.problem_session) else state.problem
-        val text = problem?.let { getString(it.text, it.code) } ?: ""
-        val age = ((now() - dataAt) / 1000).toInt()
+        if (stopped) return
+        val message = stateForWatch() ?: return
         sent = state
         sentAt = now()
         delivered = false
-        watch.send(state.toWatch(text, age)) { main.post { delivered = true } }
+        watch.send(message) { main.post { delivered = true } }
         watchInfo = watch.status
+    }
+
+    /** État à transmettre à la montre, ou null s'il n'est pas encore connu. */
+    private fun stateForWatch(): Map<String, Any>? {
+        val s = state
+        if (s.gcode.isEmpty() && !sessionExpired) return null
+        val problem = if (sessionExpired) Problem(R.string.problem_session) else s.problem
+        val text = problem?.let { getString(it.text, it.code) } ?: ""
+        return s.toWatch(text, ((now() - dataAt) / 1000).toInt())
     }
 
     private fun now() = SystemClock.elapsedRealtime()
@@ -294,6 +315,10 @@ class TrackingService : Service() {
         @Volatile var info = ""
             private set
         @Volatile var watchInfo = ""
+            private set
+
+        /** Heure de la dernière lecture par la montre, 0 si aucune. */
+        @Volatile var watchReadAt = 0L
             private set
         @Volatile var current = PrintState()
             private set

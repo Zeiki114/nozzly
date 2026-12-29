@@ -8,12 +8,15 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.InputType
+import android.text.format.DateFormat
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.util.Date
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
@@ -27,6 +30,8 @@ class MainActivity : Activity() {
     private lateinit var message: TextView
     private lateinit var status: TextView
     private lateinit var toggle: Button
+    private lateinit var update: Button
+    private var release: Release? = null
 
     private val refresh = object : Runnable {
         override fun run() {
@@ -65,7 +70,8 @@ class MainActivity : Activity() {
         )
 
         message = TextView(this)
-        val root = column(message, loginBox, trackBox)
+        update = button(R.string.update_downloading) { installUpdate() }
+        val root = column(message, update, loginBox, trackBox)
         val pad = (20 * resources.displayMetrics.density).toInt()
         root.setPadding(pad, pad, pad, pad)
         setContentView(ScrollView(this).apply { addView(root) })
@@ -73,6 +79,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        checkUpdate()
         refresh.run()
     }
 
@@ -135,7 +142,46 @@ class MainActivity : Activity() {
         showStatus()
     }
 
+    private fun checkUpdate() {
+        if (release != null) return
+        thread {
+            try {
+                val found = Updater.latest(this)
+                main.post { release = found }
+            } catch (e: Exception) {
+                // Sans réseau, on réessaie au prochain retour dans l'app.
+                Log.w("MainActivity", "recherche de version", e)
+            }
+        }
+    }
+
+    private fun installUpdate() {
+        val wanted = release ?: return
+        Updater.message = R.string.update_downloading
+        thread {
+            try {
+                Updater.install(applicationContext, wanted)
+            } catch (e: Exception) {
+                Log.w("MainActivity", "mise à jour", e)
+                Updater.message = R.string.update_failed
+            }
+        }
+    }
+
+    private fun showUpdate() {
+        val found = release
+        update.visibility = if (found == null) View.GONE else View.VISIBLE
+        if (found == null) return
+        val downloading = Updater.message == R.string.update_downloading
+        update.isEnabled = !downloading
+        update.text = when (Updater.message) {
+            0 -> getString(R.string.update_install, found.version)
+            else -> getString(Updater.message)
+        }
+    }
+
     private fun showStatus() {
+        showUpdate()
         val ready = account.ready
         loginBox.visibility = if (ready) View.GONE else View.VISIBLE
         trackBox.visibility = if (ready) View.VISIBLE else View.GONE
@@ -147,6 +193,9 @@ class MainActivity : Activity() {
             if (TrackingService.running) {
                 appendLine(summary(TrackingService.current))
                 appendLine(TrackingService.watchInfo)
+                val readAt = TrackingService.watchReadAt
+                appendLine(if (readAt == 0L) getString(R.string.watch_not_read)
+                    else getString(R.string.watch_read, DateFormat.getTimeFormat(this@MainActivity).format(Date(readAt))))
             }
         }
     }

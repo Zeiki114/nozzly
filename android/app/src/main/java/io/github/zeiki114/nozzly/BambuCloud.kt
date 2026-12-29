@@ -51,7 +51,7 @@ object BambuCloud {
             c.connectTimeout = 15_000
             c.readTimeout = 15_000
             c.setRequestProperty("Accept", "application/json")
-            c.setRequestProperty("User-Agent", "Nozzly/0.2")
+            c.setRequestProperty("User-Agent", "Nozzly/0.2.1")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 c.requestMethod = "POST"
