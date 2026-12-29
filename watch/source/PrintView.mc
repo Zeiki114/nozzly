@@ -11,9 +11,11 @@ class PrintView extends WatchUi.View {
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
 
     private const ACCENT = 0x00AE42;
+    private const OLD_MINUTES = 15;
 
     private var _m;
     private var _clock;
+    private var _ticks = 0;
 
     function initialize(model) {
         View.initialize();
@@ -21,7 +23,7 @@ class PrintView extends WatchUi.View {
         _clock = new Timer.Timer();
     }
 
-    // Redessine régulièrement pour tenir à jour l'âge des données.
+    // Tient à jour l'âge des données et signale au téléphone que l'app est ouverte.
     function onShow() {
         _clock.start(method(:onClock), 30000, true);
     }
@@ -31,6 +33,10 @@ class PrintView extends WatchUi.View {
     }
 
     function onClock() as Void {
+        _ticks++;
+        if (_ticks % 2 == 0) {
+            _m.requestRefresh();
+        }
         WatchUi.requestUpdate();
     }
 
@@ -49,10 +55,14 @@ class PrintView extends WatchUi.View {
     }
 
     private function drawIdle(dc) {
-        text(dc, 40, Graphics.FONT_SMALL, Graphics.COLOR_WHITE,
-            _m.at == null ? "En attente" : "Pas d'impression");
-        text(dc, 54, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "START : actualiser");
-        text(dc, 63, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "MENU : démo");
+        if (_m.problem.length() > 0) {
+            text(dc, 40, Graphics.FONT_SMALL, Graphics.COLOR_ORANGE, _m.problem);
+        } else {
+            text(dc, 40, Graphics.FONT_SMALL, Graphics.COLOR_WHITE,
+                str(_m.at == null ? Rez.Strings.Waiting : Rez.Strings.NoPrint));
+        }
+        text(dc, 54, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, str(Rez.Strings.HintRefresh));
+        text(dc, 63, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, str(Rez.Strings.HintDemo));
     }
 
     // Page 1 : progression.
@@ -62,7 +72,7 @@ class PrintView extends WatchUi.View {
         var color = stateColor();
         drawRing(dc, w / 2, h / 2, w / 2 - 14, color);
 
-        text(dc, 21, Graphics.FONT_XTINY, color, _m.demo ? "DÉMO" : stateLabel());
+        text(dc, 21, Graphics.FONT_XTINY, color, str(_m.demo ? Rez.Strings.Demo : stateLabel()));
 
         var number = _m.pct.toString();
         var numberW = dc.getTextWidthInPixels(number, Graphics.FONT_NUMBER_MEDIUM);
@@ -72,31 +82,33 @@ class PrintView extends WatchUi.View {
         if (_m.problem.length() > 0) {
             text(dc, 62, Graphics.FONT_TINY, color, _m.problem);
         } else if (_m.state.equals("finished")) {
-            text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, "Pièce prête");
+            text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, str(Rez.Strings.Ready));
+        } else if (_m.pct == 0 && _m.left == 0) {
+            text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, str(Rez.Strings.Preparing));
         } else {
-            text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, "Reste " + duration(_m.left));
+            text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, fmt(Rez.Strings.Remaining, [duration(remaining())]));
             if (_m.state.equals("printing")) {
-                text(dc, 73, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "Fin vers " + endTime());
+                text(dc, 73, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, fmt(Rez.Strings.EndsAt, [endTime()]));
             }
         }
-        // Le téléphone envoie l'état au moins toutes les 5 min : au-delà, on le signale.
-        if (ageMinutes() >= 10) {
-            text(dc, 82, Graphics.FONT_XTINY, Graphics.COLOR_ORANGE, "Il y a " + duration(ageMinutes()));
+        // Pendant une impression, le téléphone envoie l'état au moins toutes les 10 min.
+        if (!_m.state.equals("finished") && ageMinutes() >= OLD_MINUTES) {
+            text(dc, 82, Graphics.FONT_XTINY, Graphics.COLOR_ORANGE, fmt(Rez.Strings.Ago, [duration(ageMinutes())]));
         }
     }
 
     // Page 2 : détails.
     private function drawDetails(dc) {
-        var name = _m.job.length() > 0 ? _m.job : "Impression 3D";
+        var name = _m.job.length() > 0 ? _m.job : str(Rez.Strings.DefaultJob);
         if (name.length() > 18) {
             name = name.substring(0, 17) + "…";
         }
         text(dc, 24, Graphics.FONT_XTINY, ACCENT, name);
-        text(dc, 38, Graphics.FONT_TINY, Graphics.COLOR_WHITE, "Couche " + _m.layer + "/" + _m.layers);
-        text(dc, 50, Graphics.FONT_TINY, Graphics.COLOR_WHITE, "Buse " + _m.nozzle + "°");
-        text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, "Plateau " + _m.bed + "°");
+        text(dc, 38, Graphics.FONT_TINY, Graphics.COLOR_WHITE, fmt(Rez.Strings.Layer, [_m.layer, _m.layers]));
+        text(dc, 50, Graphics.FONT_TINY, Graphics.COLOR_WHITE, fmt(Rez.Strings.Nozzle, [_m.nozzle]));
+        text(dc, 62, Graphics.FONT_TINY, Graphics.COLOR_WHITE, fmt(Rez.Strings.Bed, [_m.bed]));
         text(dc, 76, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY,
-            _m.at == null ? "Aucune donnée" : "Reçu il y a " + duration(ageMinutes()));
+            _m.at == null ? str(Rez.Strings.NoData) : fmt(Rez.Strings.ReceivedAgo, [duration(ageMinutes())]));
     }
 
     // Texte centré, à [percent] % de la hauteur de l'écran.
@@ -128,17 +140,31 @@ class PrintView extends WatchUi.View {
     }
 
     private function stateLabel() {
-        if (_m.state.equals("error")) { return "PROBLÈME"; }
-        if (_m.state.equals("paused")) { return "EN PAUSE"; }
-        if (_m.state.equals("finished")) { return "TERMINÉ"; }
-        return "IMPRESSION";
+        if (_m.state.equals("error")) { return Rez.Strings.Error; }
+        if (_m.state.equals("paused")) { return Rez.Strings.Paused; }
+        if (_m.state.equals("finished")) { return Rez.Strings.Finished; }
+        return Rez.Strings.Printing;
+    }
+
+    private function str(id) {
+        return WatchUi.loadResource(id);
+    }
+
+    private function fmt(id, values) {
+        return Lang.format(str(id), values);
     }
 
     private function ageMinutes() {
         return _m.at == null ? 0 : (Time.now().value() - _m.at) / 60;
     }
 
-    // Calculée depuis l'heure de réception, pour rester juste si les données datent un peu.
+    // Temps restant, corrigé de l'âge des données.
+    private function remaining() {
+        var left = _m.state.equals("printing") ? _m.left - ageMinutes() : _m.left;
+        return left < 0 ? 0 : left;
+    }
+
+    // Calculée depuis l'heure des données, pour rester juste si elles datent un peu.
     private function endTime() {
         var end = new Time.Moment(_m.at + _m.left * 60);
         var t = Gregorian.info(end, Time.FORMAT_SHORT);
@@ -160,14 +186,26 @@ class PrintGlance extends WatchUi.GlanceView {
 
     function onUpdate(dc) {
         var last = Application.Storage.getValue("last");
-        var line = "En attente"; // environ 15 caractères au maximum
+        var line = WatchUi.loadResource(Rez.Strings.GlanceWaiting);
         if (last != null) {
             var state = last["state"];
-            var pct = last["pct"] + " %";
-            if ("printing".equals(state)) { line = pct + " - " + last["left"] + " min"; }
-            if ("paused".equals(state)) { line = pct + " - pause"; }
-            if ("error".equals(state)) { line = pct + " - problème"; }
-            if ("finished".equals(state)) { line = "Terminé"; }
+            var pct = last["pct"];
+            var at = Application.Storage.getValue("at");
+            var age = at == null ? 0 : (Time.now().value() - at) / 60;
+            if ("finished".equals(state)) {
+                line = WatchUi.loadResource(Rez.Strings.GlanceFinished);
+            } else if ("idle".equals(state)) {
+                // Rien en cours : on garde "En attente".
+            } else if (age >= 15) {
+                line = Lang.format(WatchUi.loadResource(Rez.Strings.GlanceOld), [pct]);
+            } else if ("printing".equals(state)) {
+                var minutes = last["left"] - age;
+                line = pct + " % - " + (minutes < 0 ? 0 : minutes) + " min";
+            } else if ("paused".equals(state)) {
+                line = Lang.format(WatchUi.loadResource(Rez.Strings.GlancePaused), [pct]);
+            } else {
+                line = Lang.format(WatchUi.loadResource(Rez.Strings.GlanceError), [pct]);
+            }
         }
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

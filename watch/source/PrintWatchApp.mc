@@ -3,7 +3,6 @@ import Toybox.Background;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
-import Toybox.Time;
 import Toybox.WatchUi;
 
 (:background, :glance)
@@ -37,7 +36,6 @@ class PrintWatchApp extends Application.AppBase {
 
     function onPhoneMessage(msg as Communications.PhoneAppMessage) as Void {
         if (msg.data instanceof Lang.Dictionary) {
-            _model.stopDemo();
             _model.receive(msg.data);
         }
     }
@@ -63,8 +61,7 @@ class PrintBackground extends System.ServiceDelegate {
 
     function onPhoneAppMessage(msg as Communications.PhoneAppMessage) as Void {
         if (msg.data instanceof Lang.Dictionary) {
-            Application.Storage.setValue("last", msg.data);
-            Application.Storage.setValue("at", Time.now().value());
+            saveState(msg.data);
         }
         Background.exit(null);
     }
