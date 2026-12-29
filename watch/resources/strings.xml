@@ -1,0 +1,39 @@
+<resources>
+    <strings>
+        <string id="AppName">Nozzly</string>
+
+        <string id="Waiting">Waiting</string>
+        <string id="NoPrint">No print</string>
+        <string id="HintRefresh">START: refresh</string>
+        <string id="HintDemo">MENU: demo</string>
+
+        <string id="Demo">DEMO</string>
+        <string id="Printing">PRINTING</string>
+        <string id="Paused">PAUSED</string>
+        <string id="Error">PROBLEM</string>
+        <string id="Finished">FINISHED</string>
+
+        <string id="Preparing">Preparing</string>
+        <string id="Remaining">$1$ left</string>
+        <string id="EndsAt">Ends at $1$</string>
+        <string id="Ready">Part ready</string>
+        <string id="Ago">$1$ ago</string>
+
+        <string id="DefaultJob">3D print</string>
+        <string id="Layer">Layer $1$/$2$</string>
+        <string id="Nozzle">Nozzle $1$°</string>
+        <string id="Bed">Bed $1$°</string>
+        <string id="NoData">No data</string>
+        <string id="ReceivedAgo">Data: $1$ ago</string>
+
+        <string id="DemoJob">Demo part</string>
+        <string id="DemoProblem">Out of filament</string>
+
+        <!-- Aperçu : environ 15 caractères au maximum. -->
+        <string id="GlanceWaiting" scope="glance">Waiting</string>
+        <string id="GlancePaused" scope="glance">$1$ % - paused</string>
+        <string id="GlanceError" scope="glance">$1$ % - problem</string>
+        <string id="GlanceFinished" scope="glance">Finished</string>
+        <string id="GlanceOld" scope="glance">Old: $1$ %</string>
+    </strings>
+</resources>
