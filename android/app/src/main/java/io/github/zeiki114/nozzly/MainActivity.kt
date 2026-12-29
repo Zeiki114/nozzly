@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var toggle: Button
     private lateinit var auto: Button
+    private lateinit var handy: Button
     private lateinit var update: Button
     private var release: Release? = null
 
@@ -63,10 +64,12 @@ class MainActivity : Activity() {
         status = TextView(this).apply { textSize = 18f }
         toggle = button(R.string.start) { toggleTracking() }
         auto = button(R.string.auto_enable) { batterySettings() }
+        handy = button(R.string.handy_enable) { startActivity(HandyListener.settings(this)) }
         trackBox = column(
             status,
             toggle,
             auto,
+            handy,
             button(R.string.logout) { logout() },
         )
 
@@ -205,7 +208,9 @@ class MainActivity : Activity() {
         trackBox.visibility = if (ready) View.VISIBLE else View.GONE
         if (!ready) return
         toggle.setText(if (TrackingService.running) R.string.stop else R.string.start)
-        auto.setText(if (AutoStart.allowed(this)) R.string.battery else R.string.auto_enable)
+        val autoAllowed = AutoStart.allowed(this)
+        auto.setText(if (autoAllowed) R.string.battery else R.string.auto_enable)
+        handy.visibility = if (autoAllowed && !HandyListener.enabled(this)) View.VISIBLE else View.GONE
         status.text = buildString {
             appendLine(account.printerName)
             appendLine(TrackingService.info.ifEmpty { getString(R.string.stopped) })
