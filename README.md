@@ -47,12 +47,14 @@ l'envoie aussi par message, quand Garmin Connect le permet.
 1. Télécharge `nozzly-x.y.z.apk` depuis la [dernière version](https://github.com/Zeiki114/nozzly/releases/latest).
 2. Ouvre le fichier et autorise l'installation.
 3. Connecte-toi avec l'adresse e-mail de ton compte Bambu Lab et le code reçu. Le mot de passe n'est jamais demandé.
-4. Appuie sur **Démarrer le suivi**.
+4. Appuie sur **Activer le suivi automatique**, puis accepte la demande d'Android. Le suivi démarre alors seul à chaque
+   impression. Pour le lancer tout de suite, appuie sur **Démarrer le suivi**.
 
 À partir de la version 0.2.1, un bouton apparaît dans l'app quand une nouvelle version est disponible. À la première mise
 à jour, Android demande d'autoriser Nozzly à installer des applications.
 
-Pour un suivi fiable, retire Nozzly de l'optimisation de batterie. Les alertes arrivent sur la montre : l'app Android
+Entre deux impressions, l'app demande brièvement à Bambu Lab si une impression a commencé : environ toutes les 2 à
+4 minutes quand le téléphone est utilisé, et toutes les 10 à 20 minutes en veille. Les alertes arrivent sur la montre : l'app Android
 n'envoie aucune notification. Avant Android 13, le système affiche toutefois une notification discrète pendant le suivi.
 
 ### Montre
@@ -96,8 +98,8 @@ dans `PrintModel.apply()` et affiche-la dans `PrintView`.
 - L'accès au cloud Bambu Lab n'est pas officiel et peut cesser de fonctionner.
 - Le téléphone doit avoir Internet et rester à portée de la montre.
 - Quand Nozzly est fermée sur la montre, l'aperçu peut avoir jusqu'à 5 minutes de retard. Ouvrir Nozzly l'actualise.
-- Le suivi garde le téléphone éveillé. Il s'arrête seul après 30 minutes sans impression, ou 3 heures sans nouvelles
-  de l'imprimante.
+- Le suivi garde le téléphone éveillé. Il s'arrête seul après 10 minutes sans impression (30 si le suivi automatique est
+  désactivé), ou 3 heures sans nouvelles de l'imprimante.
 - La session Bambu Lab expire après environ trois mois. La montre le signale si un suivi est en cours.
 
 ## Confidentialité et licence

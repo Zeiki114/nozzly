@@ -3,6 +3,7 @@ package io.github.zeiki114.nozzly
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -30,6 +31,7 @@ class MainActivity : Activity() {
     private lateinit var message: TextView
     private lateinit var status: TextView
     private lateinit var toggle: Button
+    private lateinit var auto: Button
     private lateinit var update: Button
     private var release: Release? = null
 
@@ -60,12 +62,11 @@ class MainActivity : Activity() {
 
         status = TextView(this).apply { textSize = 18f }
         toggle = button(R.string.start) { toggleTracking() }
+        auto = button(R.string.auto_enable) { batterySettings() }
         trackBox = column(
             status,
             toggle,
-            button(R.string.battery) {
-                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-            },
+            auto,
             button(R.string.logout) { logout() },
         )
 
@@ -80,6 +81,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         checkUpdate()
+        AutoStart.checkNow(this)
         refresh.run()
     }
 
@@ -127,18 +129,34 @@ class MainActivity : Activity() {
         account.save(token, userId, printer)
         code.text.clear()
         message.text = ""
+        AutoStart.checkNow(this)
         showStatus()
     }
 
     private fun toggleTracking() {
         val intent = Intent(this, TrackingService::class.java)
-        if (TrackingService.running) stopService(intent) else startForegroundService(intent)
+        if (TrackingService.running) {
+            // Arrêt voulu : pas de relance automatique pour cette impression.
+            account.skipPrint = TrackingService.current.active
+            stopService(intent)
+        } else {
+            account.skipPrint = false
+            startForegroundService(intent)
+        }
+    }
+
+    /** Active le démarrage automatique ou, s'il l'est déjà, ouvre le réglage qui le désactive. */
+    private fun batterySettings() {
+        startActivity(
+            if (AutoStart.allowed(this)) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
     }
 
     private fun logout() {
         stopService(Intent(this, TrackingService::class.java))
         TrackingService.clearInfo()
         account.clear()
+        AutoStart.schedule(this)
         showStatus()
     }
 
@@ -187,6 +205,7 @@ class MainActivity : Activity() {
         trackBox.visibility = if (ready) View.VISIBLE else View.GONE
         if (!ready) return
         toggle.setText(if (TrackingService.running) R.string.stop else R.string.start)
+        auto.setText(if (AutoStart.allowed(this)) R.string.battery else R.string.auto_enable)
         status.text = buildString {
             appendLine(account.printerName)
             appendLine(TrackingService.info.ifEmpty { getString(R.string.stopped) })
@@ -195,10 +214,24 @@ class MainActivity : Activity() {
                 appendLine(TrackingService.watchInfo)
                 val readAt = TrackingService.watchReadAt
                 appendLine(if (readAt == 0L) getString(R.string.watch_not_read)
-                    else getString(R.string.watch_read, DateFormat.getTimeFormat(this@MainActivity).format(Date(readAt))))
+                    else getString(R.string.watch_read, time(readAt)))
+            } else {
+                appendLine(autoStatus())
             }
         }
     }
+
+    private fun autoStatus(): String {
+        val checkedAt = AutoStart.checkedAt
+        return when {
+            account.sessionExpired -> getString(R.string.session_expired)
+            !AutoStart.allowed(this) -> getString(R.string.auto_off)
+            checkedAt == 0L -> getString(R.string.auto_on)
+            else -> getString(R.string.auto_checked, time(checkedAt))
+        }
+    }
+
+    private fun time(at: Long): String = DateFormat.getTimeFormat(this).format(Date(at))
 
     private fun summary(s: PrintState): String {
         val problem = s.problem

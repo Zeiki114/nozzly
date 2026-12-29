@@ -12,6 +12,9 @@ class TrackingPolicyTest {
     private fun send(now: PrintState, elapsed: Long, live: Boolean = false, delivered: Boolean = true) =
         TrackingPolicy.shouldSend(printing, now, elapsed, live, delivered)
 
+    private fun stop(active: Boolean, sinceActive: Long = 0, sinceData: Long = 0, auto: Boolean = false) =
+        TrackingPolicy.shouldStop(active, sinceActive, sinceData, auto)
+
     @Test fun unChangementDEtatPartToutDeSuite() {
         assertTrue(TrackingPolicy.shouldSend(null, printing, 0, false, true))
         assertTrue(send(printing.copy(gcode = "PAUSE"), 0))
@@ -42,10 +45,16 @@ class TrackingPolicyTest {
     }
 
     @Test fun arretAutomatique() {
-        assertFalse(TrackingPolicy.shouldStop(active = false, sinceActive = 29 * minute, sinceData = 0))
-        assertTrue(TrackingPolicy.shouldStop(active = false, sinceActive = 30 * minute, sinceData = 0))
-        assertFalse(TrackingPolicy.shouldStop(active = true, sinceActive = 0, sinceData = 60 * minute))
-        assertTrue(TrackingPolicy.shouldStop(active = true, sinceActive = 0, sinceData = 180 * minute))
+        assertFalse(stop(active = false, sinceActive = 29 * minute))
+        assertTrue(stop(active = false, sinceActive = 30 * minute))
+        assertFalse(stop(active = true, sinceData = 60 * minute))
+        assertTrue(stop(active = true, sinceData = 180 * minute))
+    }
+
+    @Test fun arretPlusRapideAvecLeDemarrageAutomatique() {
+        assertFalse(stop(active = false, sinceActive = 9 * minute, auto = true))
+        assertTrue(stop(active = false, sinceActive = 10 * minute, auto = true))
+        assertFalse(stop(active = true, sinceActive = 10 * minute, auto = true))
     }
 
     @Test fun delaiEntreDeuxEssais() {

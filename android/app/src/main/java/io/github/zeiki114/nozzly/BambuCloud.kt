@@ -45,13 +45,23 @@ object BambuCloud {
             .map { Printer(it.getString("dev_id"), it.optString("name", "Bambu Lab")) }
     }
 
+    /** Une impression est-elle en cours sur l'imprimante [serial] ? */
+    fun isPrinting(token: String, serial: String): Boolean =
+        isPrinting(call("/v1/iot-service/api/user/bind", token), serial)
+
+    fun isPrinting(answer: JSONObject, serial: String): Boolean {
+        val a = answer.optJSONArray("devices") ?: return false
+        val printer = (0 until a.length()).map { a.getJSONObject(it) }.find { it.optString("dev_id") == serial }
+        return PrintState(gcode = printer?.optString("print_status") ?: "").active
+    }
+
     private fun call(path: String, token: String? = null, body: JSONObject? = null): JSONObject {
         val c = URL(API + path).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15_000
             c.readTimeout = 15_000
             c.setRequestProperty("Accept", "application/json")
-            c.setRequestProperty("User-Agent", "Nozzly/0.2.1")
+            c.setRequestProperty("User-Agent", "Nozzly/0.2.2")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 c.requestMethod = "POST"
