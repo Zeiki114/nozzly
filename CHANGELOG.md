@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.2.1
+
+- La montre lit elle-même l'état sur le téléphone : le suivi ne dépend plus des messages de Garmin Connect,
+  que certaines versions ne transmettent pas
+- App fermée, lecture toutes les 5 minutes pendant une impression et toutes les 30 minutes sinon
+- Heure de la dernière lecture par la montre affichée dans l'app Android
+- Mise à jour de l'app Android sans quitter l'app
+
 ## 0.2.0
 
 - L'âge affiché est celui des données de l'imprimante, même après une coupure

@@ -3,6 +3,7 @@ import Toybox.Background;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 (:background, :glance)
@@ -21,6 +22,9 @@ class PrintWatchApp extends Application.AppBase {
         Communications.registerForPhoneAppMessages(method(:onPhoneMessage));
         // App fermée : messages reçus par PrintBackground.
         Background.registerForPhoneAppMessageEvent();
+        if (Background.getTemporalEventRegisteredTime() == null) {
+            scheduleRead(false);
+        }
         _model.requestRefresh();
         return [new PrintView(_model), new PrintDelegate(_model)];
     }
@@ -52,7 +56,7 @@ class PrintWatchApp extends Application.AppBase {
     }
 }
 
-// Enregistre l'état envoyé par le téléphone quand l'app est fermée.
+// Enregistre l'état envoyé par le téléphone, ou lu sur le téléphone, quand l'app est fermée.
 (:background)
 class PrintBackground extends System.ServiceDelegate {
     function initialize() {
@@ -62,6 +66,23 @@ class PrintBackground extends System.ServiceDelegate {
     function onPhoneAppMessage(msg as Communications.PhoneAppMessage) as Void {
         if (msg.data instanceof Lang.Dictionary) {
             saveState(msg.data);
+        }
+        Background.exit(null);
+    }
+
+    function onTemporalEvent() as Void {
+        readState(method(:onRead));
+    }
+
+    function onRead(code as Number, data as Dictionary or String or Null) as Void {
+        if (code == 200 && data instanceof Lang.Dictionary) {
+            saveState(data);
+        } else {
+            // Plus de nouvelles depuis une heure : le suivi est sans doute arrêté.
+            var at = Application.Storage.getValue("at");
+            if (at == null || Time.now().value() - at > 3600) {
+                scheduleRead(false);
+            }
         }
         Background.exit(null);
     }

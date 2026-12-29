@@ -30,6 +30,9 @@ flowchart LR
 L'app Android suit l'imprimante et transmet son état à la montre. Nozzly est en lecture seule : elle ne peut
 ni lancer, ni mettre en pause, ni annuler une impression.
 
+L'app Android met cet état à disposition sur le téléphone, et la montre vient le lire à travers Garmin Connect. Elle
+l'envoie aussi par message, quand Garmin Connect le permet.
+
 ## Compatibilité
 
 - **Montre** : Garmin Forerunner 165 et 165 Music
@@ -45,6 +48,9 @@ ni lancer, ni mettre en pause, ni annuler une impression.
 2. Ouvre le fichier et autorise l'installation.
 3. Connecte-toi avec l'adresse e-mail de ton compte Bambu Lab et le code reçu. Le mot de passe n'est jamais demandé.
 4. Appuie sur **Démarrer le suivi**.
+
+À partir de la version 0.2.1, un bouton apparaît dans l'app quand une nouvelle version est disponible. À la première mise
+à jour, Android demande d'autoriser Nozzly à installer des applications.
 
 Pour un suivi fiable, retire Nozzly de l'optimisation de batterie. Les alertes arrivent sur la montre : l'app Android
 n'envoie aucune notification. Avant Android 13, le système affiche toutefois une notification discrète pendant le suivi.
@@ -89,6 +95,7 @@ dans `PrintModel.apply()` et affiche-la dans `PrintView`.
 
 - L'accès au cloud Bambu Lab n'est pas officiel et peut cesser de fonctionner.
 - Le téléphone doit avoir Internet et rester à portée de la montre.
+- Quand Nozzly est fermée sur la montre, l'aperçu peut avoir jusqu'à 5 minutes de retard. Ouvrir Nozzly l'actualise.
 - Le suivi garde le téléphone éveillé. Il s'arrête seul après 30 minutes sans impression, ou 3 heures sans nouvelles
   de l'imprimante.
 - La session Bambu Lab expire après environ trois mois. La montre le signale si un suivi est en cours.

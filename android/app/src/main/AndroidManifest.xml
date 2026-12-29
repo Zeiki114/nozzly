@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Exigée par Android 14 pour un service de type connectedDevice. -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Lecture de l'état par Garmin Connect via 127.0.0.1. Sans effet si Android ne la connaît pas. -->
+    <uses-permission android:name="android.permission.USE_LOOPBACK_INTERFACE" />
+
+    <!-- Mise à jour de Nozzly depuis GitHub, toujours confirmée par l'utilisateur. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <package android:name="com.garmin.android.apps.connectmobile" />
@@ -35,5 +40,9 @@
             android:name=".TrackingService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
     </application>
 </manifest>

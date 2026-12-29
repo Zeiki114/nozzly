@@ -15,7 +15,12 @@ Nozzly n'a pas de serveur. Elle ne contient ni publicité, ni outil de mesure d'
 ## Transmission
 
 - L'app Android communique avec les serveurs de Bambu Lab (`api.bambulab.com` et `us.mqtt.bambulab.com`).
+- À son ouverture, elle demande à GitHub (`github.com`) si une nouvelle version existe. Aucune donnée personnelle
+  n'est jointe à cette demande.
 - L'état de l'impression est transmis à la montre par l'application Garmin Connect.
+- Pendant le suivi, l'app Android met cet état à disposition sur le téléphone lui-même (`127.0.0.1`), pour que Garmin
+  Connect puisse le lire. Il n'est pas accessible depuis le réseau, mais une autre app du téléphone pourrait le lire.
+  Il ne contient aucune donnée de compte.
 
 Aucune donnée n'est envoyée au développeur de Nozzly. Les services de Bambu Lab et de Garmin ont leurs propres
 politiques de confidentialité.
