@@ -49,4 +49,9 @@
     <string name="error_too_many">Trop de demandes, réessaie plus tard</string>
     <string name="error_http">Erreur Bambu Lab (HTTP %1$s)</string>
     <string name="error_network">Problème de connexion (%1$s)</string>
+    <string name="watch_not_read">Pas encore lu par la montre</string>
+    <string name="watch_read">Lu par la montre à %1$s</string>
+    <string name="update_install">Installer la version %1$s</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_failed">Mise à jour impossible, touche pour réessayer</string>
 </resources>
