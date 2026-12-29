@@ -4,7 +4,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-class CloudException(message: String) : Exception(message)
+/** Erreur à afficher : un texte traduit et, si besoin, un détail. */
+class CloudException(val text: Int, val detail: String = "") : Exception()
 
 data class Printer(val serial: String, val name: String)
 
@@ -27,21 +28,21 @@ object BambuCloud {
             .put("account", email).put("code", code))
         val token = r.optString("accessToken")
         if (token.isEmpty()) {
-            throw CloudException("Bambu demande une étape de connexion non gérée (${r.optString("loginType")})")
+            throw CloudException(R.string.error_login_step, r.optString("loginType"))
         }
         return token
     }
 
     fun userId(token: String): String {
         val uid = call("/v1/design-user-service/my/preference", token).optString("uid")
-        if (uid.isEmpty()) throw CloudException("Identifiant de compte introuvable")
+        if (uid.isEmpty()) throw CloudException(R.string.error_account)
         return uid
     }
 
     fun printers(token: String): List<Printer> {
         val a = call("/v1/iot-service/api/user/bind", token).optJSONArray("devices") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONObject(it) }
-            .map { Printer(it.getString("dev_id"), it.optString("name", "Imprimante")) }
+            .map { Printer(it.getString("dev_id"), it.optString("name", "Bambu Lab")) }
     }
 
     private fun call(path: String, token: String? = null, body: JSONObject? = null): JSONObject {
@@ -50,7 +51,7 @@ object BambuCloud {
             c.connectTimeout = 15_000
             c.readTimeout = 15_000
             c.setRequestProperty("Accept", "application/json")
-            c.setRequestProperty("User-Agent", "Nozzly/0.1")
+            c.setRequestProperty("User-Agent", "Nozzly/0.2")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 c.requestMethod = "POST"
@@ -63,14 +64,14 @@ object BambuCloud {
             val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
             val json = runCatching { JSONObject(text) }.getOrDefault(JSONObject())
             if (status < 400) return json
-            throw CloudException(when {
-                text.contains("cloudflare", ignoreCase = true) -> "Accès bloqué par la protection du site Bambu (HTTP $status)"
-                status == 400 && json.optInt("code") == 1 -> "Code expiré, demande-en un nouveau"
-                status == 400 && json.optInt("code") == 2 -> "Code incorrect"
-                status == 401 -> "Session expirée, reconnecte-toi"
-                status == 429 -> "Trop de demandes, réessaie plus tard"
-                else -> "Erreur Bambu HTTP $status"
-            })
+            throw when {
+                text.contains("cloudflare", ignoreCase = true) -> CloudException(R.string.error_blocked, "$status")
+                status == 400 && json.optInt("code") == 1 -> CloudException(R.string.error_code_expired)
+                status == 400 && json.optInt("code") == 2 -> CloudException(R.string.error_code_wrong)
+                status == 401 -> CloudException(R.string.session_expired)
+                status == 429 -> CloudException(R.string.error_too_many)
+                else -> CloudException(R.string.error_http, "$status")
+            }
         } finally {
             c.disconnect()
         }

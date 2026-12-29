@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-*Dernière mise à jour : 27 décembre 2026*
+*Dernière mise à jour : 29 décembre 2026*
 
 Nozzly n'a pas de serveur. Elle ne contient ni publicité, ni outil de mesure d'audience.
 
@@ -9,7 +9,7 @@ Nozzly n'a pas de serveur. Elle ne contient ni publicité, ni outil de mesure d'
 | Donnée | Utilisation | Stockage |
 |---|---|---|
 | Adresse e-mail et code de connexion | Envoyés à Bambu Lab pour ouvrir la session | Non conservés |
-| Jeton de session, identifiant de compte, nom et numéro de série de l'imprimante | Suivre l'imprimante | Espace privé de l'app, sur le téléphone |
+| Jeton de session, identifiant de compte, nom et numéro de série de l'imprimante | Suivre l'imprimante | Espace privé de l'app, sur le téléphone, exclu des sauvegardes et des transferts |
 | État de l'impression : nom, progression, températures, problème | Affichage et alertes | Dernier état conservé sur la montre |
 
 ## Transmission

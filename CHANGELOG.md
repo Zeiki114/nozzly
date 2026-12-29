@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 0.2.0
+
+- L'âge affiché est celui des données de l'imprimante, même après une coupure
+- Suivi arrêté automatiquement après 30 minutes sans impression
+- Montre réveillée au plus une fois par minute quand Nozzly est fermée, hors changement d'état
+- Plus aucune notification sur le téléphone à partir d'Android 13
+- Session Bambu Lab expirée signalée sur la montre
+- Message renvoyé si la montre était hors de portée
+- Liaison rétablie quand Garmin Connect redémarre
+- Âge des données dans l'aperçu
+- Session exclue des transferts vers un autre téléphone
+- Interface en anglais
+
 ## 0.1.0
 
 Première version bêta.

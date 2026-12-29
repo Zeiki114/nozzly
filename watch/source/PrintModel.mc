@@ -6,6 +6,14 @@ import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
+// Enregistre un message du téléphone, avec l'heure réelle des données.
+(:background)
+function saveState(d) as Void {
+    var age = d["age"];
+    Application.Storage.setValue("last", d);
+    Application.Storage.setValue("at", Time.now().value() - (age == null ? 0 : age));
+}
+
 // État de l'impression. Le téléphone envoie toujours un message complet :
 //   state   "idle" | "printing" | "paused" | "error" | "finished"
 //   pct     0..100
@@ -13,6 +21,7 @@ import Toybox.WatchUi;
 //   layer / layers, nozzle / bed (°C)
 //   problem texte court du problème, "" sinon
 //   job     nom de l'impression
+//   age     secondes écoulées depuis le dernier message de l'imprimante
 // Pour ajouter une donnée : PrintState.toWatch() côté Android, puis apply() ici.
 class PrintModel {
     const PAGES = 2;
@@ -27,7 +36,7 @@ class PrintModel {
     var problem = "";
     var job = "";
 
-    var at = null;       // heure de réception (secondes), null si rien reçu
+    var at = null;       // heure des données (secondes), null si rien reçu
     var page = 0;
     var demo = false;
 
@@ -52,9 +61,11 @@ class PrintModel {
     function receive(d) as Void {
         var before = state;
         var problemBefore = problem;
-        at = Time.now().value();
-        Application.Storage.setValue("last", d);
-        Application.Storage.setValue("at", at);
+        saveState(d);
+        if (demo) {
+            return;
+        }
+        at = Application.Storage.getValue("at");
         apply(d);
         alert(before, problemBefore);
     }
@@ -84,6 +95,9 @@ class PrintModel {
 
     // Demande au téléphone d'envoyer l'état actuel.
     function requestRefresh() as Void {
+        if (demo) {
+            return;
+        }
         Communications.transmit("refresh", null, new SilentListener());
     }
 
@@ -147,7 +161,7 @@ class PrintModel {
         if (_tick >= 45 && _tick < 57) {
             p = 45;
             s = "error";
-            text = "Plus de filament";
+            text = WatchUi.loadResource(Rez.Strings.DemoProblem);
         } else if (_tick >= 57) {
             p = _tick - 12;
         }
@@ -160,7 +174,7 @@ class PrintModel {
         apply({
             "state" => s, "pct" => p, "left" => (100 - p) * 9 / 10,
             "layer" => p * 2, "layers" => 200, "nozzle" => 220, "bed" => 65,
-            "problem" => text, "job" => "Pièce de démo"
+            "problem" => text, "job" => WatchUi.loadResource(Rez.Strings.DemoJob)
         });
         alert(before, problemBefore);
         _tick++;

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="email">Bambu Lab account email</string>
+    <string name="code">Code received by email</string>
+    <string name="request_code">Get a code</string>
+    <string name="login">Log in</string>
+    <string name="logout">Log out</string>
+    <string name="start">Start tracking</string>
+    <string name="stop">Stop tracking</string>
+    <string name="battery">Battery settings</string>
+    <string name="sending_code">Sending the code…</string>
+    <string name="code_sent">Code sent, check your email.</string>
+    <string name="logging_in">Logging in…</string>
+    <string name="no_printer">No printer linked to this account.</string>
+    <string name="choose_printer">Which printer?</string>
+
+    <string name="channel">Tracking in progress</string>
+    <string name="stopped">Tracking stopped</string>
+    <string name="auto_stopped">Tracking stopped automatically: no print in progress</string>
+    <string name="cloud_connecting">Connecting to Bambu Lab…</string>
+    <string name="cloud_connected">Connected to Bambu Lab</string>
+    <string name="cloud_retry">Connection lost, retrying soon</string>
+    <string name="session_expired">Session expired: log out, then log in again</string>
+
+    <string name="garmin_connecting">Connecting to Garmin Connect…</string>
+    <string name="garmin_ready">Garmin Connect ready</string>
+    <string name="garmin_unavailable">Garmin Connect unavailable</string>
+    <string name="watch_disconnected">Watch not connected</string>
+    <string name="watch_status">%1$s: %2$s</string>
+
+    <string name="summary_printing">%1$d %% - %2$s left</string>
+    <string name="summary_paused">%1$d %% - paused</string>
+    <string name="summary_problem">%1$d %% - %2$s</string>
+    <string name="summary_finished">Print finished</string>
+    <string name="summary_idle">No print in progress</string>
+
+    <!-- Affichés sur la montre : environ 20 caractères au maximum. -->
+    <string name="problem_filament">Out of filament</string>
+    <string name="problem_stopped">Print stopped</string>
+    <string name="problem_session">Session expired</string>
+    <string name="problem_error">Error %1$s</string>
+    <string name="problem_hms">HMS %1$s</string>
+
+    <string name="error_login_step">Unsupported Bambu Lab login step (%1$s)</string>
+    <string name="error_account">Account ID not found</string>
+    <string name="error_blocked">Access blocked by Bambu Lab (HTTP %1$s)</string>
+    <string name="error_code_expired">Code expired, request a new one</string>
+    <string name="error_code_wrong">Wrong code</string>
+    <string name="error_too_many">Too many requests, try again later</string>
+    <string name="error_http">Bambu Lab error (HTTP %1$s)</string>
+    <string name="error_network">Connection problem (%1$s)</string>
+</resources>

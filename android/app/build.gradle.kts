@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zeiki114.nozzly"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // La clé de signature n'est pas dans le dépôt. Sans elle, l'APK release n'est pas signé.
