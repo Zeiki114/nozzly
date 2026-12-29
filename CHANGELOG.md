@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.2.2
+
+- Le suivi peut démarrer seul quand une impression commence, avec le bouton **Activer le suivi automatique**
+- Suivi arrêté 10 minutes après la fin quand le suivi automatique est activé, au lieu de 30
+
 ## 0.2.1
 
 - La montre lit elle-même l'état sur le téléphone : le suivi ne dépend plus des messages de Garmin Connect,
