@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.2.3
+
+- Le suivi peut démarrer dès que Bambu Handy envoie une notification, avec le bouton **Démarrer dès la notification
+  Bambu Handy**
+
 ## 0.2.2
 
 - Le suivi peut démarrer seul quand une impression commence, avec le bouton **Activer le suivi automatique**
