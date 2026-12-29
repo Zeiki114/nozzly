@@ -3,7 +3,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Exigée par Android 14 pour un service de type connectedDevice. -->
@@ -13,15 +12,17 @@
         <package android:name="com.garmin.android.apps.connectmobile" />
     </queries>
 
-    <!-- allowBackup=false : le jeton Bambu ne part pas dans les sauvegardes. -->
+    <!-- La session Bambu Lab ne quitte pas le téléphone : ni sauvegarde, ni transfert vers un autre appareil. -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/ic_app"
         android:label="Nozzly"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
 
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
