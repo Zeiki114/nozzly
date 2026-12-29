@@ -10,6 +10,9 @@ object TrackingPolicy {
     const val HEARTBEAT = 10 * 60_000L
 
     const val STOP_WITHOUT_PRINT = 30 * 60_000L
+
+    /** Le suivi redémarrera seul : inutile de garder le téléphone éveillé plus longtemps. */
+    const val STOP_WITHOUT_PRINT_AUTO = 10 * 60_000L
     const val STOP_WITHOUT_DATA = 3 * 60 * 60_000L
 
     /** [delivered] : la montre a bien reçu le dernier message. */
@@ -21,8 +24,11 @@ object TrackingPolicy {
         return now.pct != sent.pct && elapsed >= CLOSED_INTERVAL || elapsed >= HEARTBEAT
     }
 
-    fun shouldStop(active: Boolean, sinceActive: Long, sinceData: Long): Boolean =
-        !active && sinceActive >= STOP_WITHOUT_PRINT || sinceData >= STOP_WITHOUT_DATA
+    /** [auto] : le démarrage automatique est actif. */
+    fun shouldStop(active: Boolean, sinceActive: Long, sinceData: Long, auto: Boolean): Boolean {
+        val limit = if (auto) STOP_WITHOUT_PRINT_AUTO else STOP_WITHOUT_PRINT
+        return !active && sinceActive >= limit || sinceData >= STOP_WITHOUT_DATA
+    }
 
     /** 5 s, 10 s, 20 s... jusqu'à 5 min. */
     fun retryDelay(attempt: Int): Long = (5_000L shl attempt.coerceIn(0, 6)).coerceAtMost(5 * 60_000L)

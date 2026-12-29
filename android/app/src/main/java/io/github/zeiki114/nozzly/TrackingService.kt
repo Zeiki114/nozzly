@@ -46,6 +46,8 @@ class TrackingService : Service() {
     private var stopReason = ""
     @Volatile private var sessionExpired = false
     private var attempt = 0
+    private var startedByCheck = false
+    private var sawPrint = false
 
     @Volatile private var state = PrintState()
     private var sent: PrintState? = null
@@ -86,6 +88,8 @@ class TrackingService : Service() {
             return START_NOT_STICKY
         }
         running = true
+        startedByCheck = intent?.getBooleanExtra(AutoStart.EXTRA_AUTO, false) ?: false
+        AutoStart.schedule(this)
         current = state
         watchInfo = ""
         watchReadAt = 0
@@ -125,6 +129,7 @@ class TrackingService : Service() {
         wakeLock?.let { if (it.isHeld) it.release() }
         running = false
         info = stopReason
+        AutoStart.schedule(this)
         super.onDestroy()
     }
 
@@ -193,6 +198,7 @@ class TrackingService : Service() {
         if (reason == MqttException.REASON_CODE_FAILED_AUTHENTICATION.toInt() ||
             reason == MqttException.REASON_CODE_NOT_AUTHORIZED.toInt()) {
             sessionExpired = true
+            account.sessionExpired = true
             stopReason = getString(R.string.session_expired)
             info = stopReason
             sendToWatch()
@@ -235,14 +241,19 @@ class TrackingService : Service() {
         dataAt = now()
         state = new
         current = new
-        if (new.active) activeAt = dataAt
+        if (new.active) {
+            activeAt = dataAt
+            sawPrint = true
+        }
         sendIfUseful()
     }
 
     /** Contrôle régulier. Renvoie false si le suivi s'arrête. */
     private fun check(): Boolean {
         if (sessionExpired) return false
-        if (TrackingPolicy.shouldStop(state.active, now() - activeAt, now() - dataAt)) {
+        if (TrackingPolicy.shouldStop(state.active, now() - activeAt, now() - dataAt, AutoStart.allowed(this))) {
+            // Bambu Lab annonce une impression que l'imprimante dément : ne pas relancer en boucle.
+            if (startedByCheck && !sawPrint && state.gcode.isNotEmpty()) account.skipPrint = true
             stopReason = getString(R.string.auto_stopped)
             stopSelf()
             return false

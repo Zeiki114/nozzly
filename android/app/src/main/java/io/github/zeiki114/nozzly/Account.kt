@@ -12,12 +12,24 @@ class Account(context: Context) {
     val printerName: String get() = prefs.getString("printerName", "") ?: ""
     val ready: Boolean get() = token.isNotEmpty() && userId.isNotEmpty() && serial.isNotEmpty()
 
+    /** Bambu Lab refuse le jeton : il faut se reconnecter. */
+    var sessionExpired: Boolean
+        get() = prefs.getBoolean("sessionExpired", false)
+        set(value) = prefs.edit().putBoolean("sessionExpired", value).apply()
+
+    /** Ne pas relancer le suivi avant la prochaine impression. */
+    var skipPrint: Boolean
+        get() = prefs.getBoolean("skipPrint", false)
+        set(value) = prefs.edit().putBoolean("skipPrint", value).apply()
+
     fun save(token: String, userId: String, printer: Printer) {
         prefs.edit()
             .putString("token", token)
             .putString("userId", userId)
             .putString("serial", printer.serial)
             .putString("printerName", printer.name)
+            .remove("sessionExpired")
+            .remove("skipPrint")
             .apply()
     }
 
