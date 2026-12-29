@@ -18,7 +18,7 @@ heure de fin, couche en cours, températures et problèmes.
 | ![Progression](docs/images/progression.png) | ![Problème](docs/images/probleme.png) | ![Terminé](docs/images/termine.png) | ![Détails](docs/images/details.png) |
 
 > [!NOTE]
-> Version bêta. L'app montre a été vérifiée dans le simulateur Garmin.
+> Version bêta, utilisée avec une Forerunner 165 et une A1 mini.
 
 ## Fonctionnement
 
@@ -34,6 +34,7 @@ ni lancer, ni mettre en pause, ni annuler une impression.
 
 - **Montre** : Garmin Forerunner 165 et 165 Music
 - **Téléphone** : Android 8.0 ou plus récent, avec Garmin Connect
+- **Langues** : français et anglais
 - **Imprimante** : Bambu Lab liée à un compte Bambu Lab (développée pour l'A1 mini)
 
 ## Installation
@@ -45,7 +46,8 @@ ni lancer, ni mettre en pause, ni annuler une impression.
 3. Connecte-toi avec l'adresse e-mail de ton compte Bambu Lab et le code reçu. Le mot de passe n'est jamais demandé.
 4. Appuie sur **Démarrer le suivi**.
 
-Pour un suivi fiable, retire Nozzly de l'optimisation de batterie et autorise ses notifications dans Garmin Connect.
+Pour un suivi fiable, retire Nozzly de l'optimisation de batterie. Les alertes arrivent sur la montre : l'app Android
+n'envoie aucune notification. Avant Android 13, le système affiche toutefois une notification discrète pendant le suivi.
 
 ### Montre
 
@@ -87,8 +89,9 @@ dans `PrintModel.apply()` et affiche-la dans `PrintView`.
 
 - L'accès au cloud Bambu Lab n'est pas officiel et peut cesser de fonctionner.
 - Le téléphone doit avoir Internet et rester à portée de la montre.
-- Le suivi garde le téléphone éveillé : arrête-le quand tu n'imprimes pas.
-- La session Bambu Lab expire après environ trois mois.
+- Le suivi garde le téléphone éveillé. Il s'arrête seul après 30 minutes sans impression, ou 3 heures sans nouvelles
+  de l'imprimante.
+- La session Bambu Lab expire après environ trois mois. La montre le signale si un suivi est en cours.
 
 ## Confidentialité et licence
 
